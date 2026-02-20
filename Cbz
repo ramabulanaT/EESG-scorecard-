@@ -1,0 +1,358 @@
+import { useState } from "react";
+
+const c = {
+  bg: "#0A0E1A", card: "#111827", hover: "#1A2235", gold: "#D4AF37", goldL: "#F5E08B",
+  green: "#10B981", blue: "#3B82F6", purple: "#8B5CF6", teal: "#14B8A6", orange: "#F59E0B",
+  red: "#EF4444", white: "#F9FAFB", gray: "#9CA3AF", grayD: "#374151", border: "#1F2937",
+  sdna: "#0ea5e9", sdnaDark: "#0c4a6e"
+};
+
+const fw = ["TNFD","ISSB","GRI","CSRD","ZSE","CDP"];
+
+const data = [
+  { pillar: "Economic", icon: "💰", color: c.sdna, purpose: "Accountability", leap: "L — Locate",
+    leapDesc: "Interface with nature: where does CBZ's lending portfolio touch nature-dependent sectors?",
+    categories: [
+      { name: "Financial Resilience & Stability", metrics: [
+        { id:"EC01", name:"Capital Adequacy Ratio (CAR)", unit:"%", bm:"≥12% (RBZ requirement)", tnfd:false, fw:["ISSB","ZSE"], context:"CBZ must meet RBZ BSD prudential standards. CAR reflects capacity to absorb losses including climate-related credit risk." },
+        { id:"EC02", name:"Non-Performing Loan Ratio", unit:"%", bm:"<5%", tnfd:true, fw:["ISSB","ZSE","TNFD"], context:"Nature-dependent sectors (agriculture, mining) in CBZ's portfolio carry elevated NPL risk from climate and biodiversity shocks." },
+        { id:"EC03", name:"Liquidity Coverage Ratio (LCR)", unit:"%", bm:"≥100% (Basel III/RBZ)", tnfd:false, fw:["ISSB","ZSE"], context:"RBZ implementing LCR per IMF recommendations. Dual currency (ZiG/USD) adds complexity to liquidity management." },
+        { id:"EC04", name:"Nature-Risk Stress Test Coverage", unit:"Y/N", bm:"Yes — portfolio-wide", tnfd:true, fw:["TNFD","ISSB"], context:"Has CBZ stress-tested lending book for nature-related scenarios? Drought impact on agri-lending, water scarcity on mining clients." },
+      ]},
+      { name: "Sustainable Finance Portfolio", metrics: [
+        { id:"EC05", name:"Green/Sustainable Lending Ratio", unit:"% of book", bm:"≥10% (growing)", tnfd:true, fw:["TNFD","GRI","CSRD"], context:"CBZ committed 2% of income to green projects. Track actual green lending vs total book. Includes climate-smart agriculture pilots." },
+        { id:"EC06", name:"Nature-Positive Investment Allocation", unit:"% AUM", bm:"≥3% (Datvest)", tnfd:true, fw:["TNFD","CSRD"], context:"Datvest (CBZ Asset Management) integrating green frameworks into investment policies. Measure actual nature-positive allocation." },
+        { id:"EC07", name:"Climate-Smart Agriculture Lending", unit:"ZWG/USD", bm:"Growing YoY", tnfd:true, fw:["TNFD","GRI"], context:"CBZ Agro-Yield runs climate-smart agriculture pilots. Track volume and performance of climate-adapted agricultural financing." },
+        { id:"EC08", name:"Green Climate Fund Readiness", unit:"Stage", bm:"Accredited", tnfd:true, fw:["TNFD","CSRD","CDP"], context:"CBZ pursuing GCF accreditation — significant milestone for accessing international climate finance. Track accreditation stage." },
+      ]},
+      { name: "Economic Inclusion & Value Creation", metrics: [
+        { id:"EC09", name:"SME Lending Penetration", unit:"%", bm:"≥20% of book", tnfd:false, fw:["GRI","ZSE"], context:"SME access to finance is critical for Zimbabwe's economic development. CBZ's microfinance subsidiary (Red Sphere) contributes." },
+        { id:"EC10", name:"Financial Inclusion Index", unit:"Score", bm:"Expanding coverage", tnfd:false, fw:["GRI","ZSE"], context:"800K+ online customers, 900K+ mobile banking users. Measure unbanked population reach through digital channels and Ziki Mall." },
+        { id:"EC11", name:"Diaspora Financial Products", unit:"Volume", bm:"Active & growing", tnfd:false, fw:["GRI"], context:"Diaspora banking and Diaspora Bond — channelling remittances into productive sectors. Unique to CBZ's market positioning." },
+        { id:"EC12", name:"Tax & Economic Contribution", unit:"ZWG", bm:"Transparent disclosure", tnfd:false, fw:["GRI","ZSE"], context:"CBZ as major employer (2,563 staff) and taxpayer. 21.4% deposit market share = systemic economic importance." },
+      ]},
+    ]
+  },
+  { pillar: "Environmental", icon: "🌍", color: c.green, purpose: "Responsibility", leap: "E — Evaluate",
+    leapDesc: "Dependencies & impacts: what nature dependencies exist in CBZ's lending and investment portfolio?",
+    categories: [
+      { name: "Climate Action & Emissions", metrics: [
+        { id:"EN01", name:"Scope 1 Direct Emissions", unit:"tCO2e", bm:"Reducing YoY", tnfd:false, fw:["ISSB","GRI","CSRD","CDP"], context:"CBZ's direct operations — vehicle fleet, generators, facility heating/cooling. Net zero 2050 commitment requires baseline." },
+        { id:"EN02", name:"Scope 2 Energy Emissions", unit:"tCO2e", bm:"Reducing — renewable transition", tnfd:false, fw:["ISSB","GRI","CSRD","CDP"], context:"Grid electricity in Zimbabwe is largely hydro (Kariba) + thermal. Solar adoption at branches reduces Scope 2." },
+        { id:"EN03", name:"Scope 3 Financed Emissions", unit:"tCO2e", bm:"Measured — PCAF methodology", tnfd:true, fw:["TNFD","ISSB","CSRD","CDP"], context:"The dominant emissions category for any bank. CBZ must measure emissions embedded in lending and investment portfolios." },
+        { id:"EN04", name:"Net Zero Pathway Progress", unit:"%", bm:"On track to 2050", tnfd:false, fw:["ISSB","CDP","CSRD"], context:"CBZ committed to net zero by 2050. Track interim milestones, sectoral decarbonisation targets, science-based pathway." },
+      ]},
+      { name: "Nature & Biodiversity (TNFD Core)", metrics: [
+        { id:"EN05", name:"Portfolio Nature Dependency Mapping", unit:"% mapped", bm:"100% material sectors", tnfd:true, fw:["TNFD"], context:"LEAP Locate — which sectors in CBZ's lending portfolio depend on ecosystem services? Agriculture, mining, water utilities." },
+        { id:"EN06", name:"Biodiversity Impact Assessment", unit:"Score", bm:"Assessed — all material exposures", tnfd:true, fw:["TNFD","CSRD"], context:"LEAP Evaluate — quantify biodiversity impacts of financed activities. Agriculture (land use change) and mining (habitat)." },
+        { id:"EN07", name:"Water Risk Exposure", unit:"% portfolio", bm:"Quantified & monitored", tnfd:true, fw:["TNFD","CDP"], context:"Zimbabwe faces periodic drought. CBZ's agri-lending portfolio is directly exposed to water availability risk." },
+        { id:"EN08", name:"Deforestation-Free Lending Policy", unit:"Y/N", bm:"Policy in place", tnfd:true, fw:["TNFD","CSRD"], context:"Does CBZ have policies preventing financing of deforestation-linked activities? Relevant for agricultural and mining lending." },
+      ]},
+      { name: "Resource Efficiency & Operations", metrics: [
+        { id:"EN09", name:"Branch Energy Efficiency", unit:"kWh/m²", bm:"Improving YoY", tnfd:false, fw:["GRI","CSRD"], context:"Operational efficiency across CBZ's branch network. Solar installations, LED retrofits, smart building management." },
+        { id:"EN10", name:"Paper & Digital Transition", unit:"% digital", bm:"≥80% digital transactions", tnfd:false, fw:["GRI"], context:"Digital maturity reduces paper consumption. 800K+ online and 900K+ mobile users indicate strong digital adoption." },
+        { id:"EN11", name:"E-Waste Management", unit:"Programme", bm:"Certified disposal", tnfd:false, fw:["GRI"], context:"Banking generates significant IT equipment waste. Responsible disposal programme required across 9 subsidiaries." },
+        { id:"EN12", name:"Environmental Management System", unit:"Status", bm:"ISO 14001 aligned", tnfd:false, fw:["GRI","CSRD"], context:"Formalised EMS across the Group. Tracks, monitors, and continuously improves environmental performance." },
+      ]},
+    ]
+  },
+  { pillar: "Social", icon: "👥", color: c.blue, purpose: "Governance", leap: "A — Assess",
+    leapDesc: "Material risks & opportunities: what are the financial implications of nature-related social factors?",
+    categories: [
+      { name: "Workforce & Human Capital", metrics: [
+        { id:"SO01", name:"Employee Diversity & Inclusion", unit:"%", bm:"Gender parity targets", tnfd:false, fw:["GRI","CSRD","ZSE"], context:"2,563 employees across 9 subsidiaries. Track gender representation at board, executive, management, and operational levels." },
+        { id:"SO02", name:"Employee Training Investment", unit:"Hours/employee", bm:"≥40 hrs/year", tnfd:false, fw:["GRI","CSRD"], context:"IFC advisory facilitated ESG and climate governance training for board and senior management. Extend to all staff." },
+        { id:"SO03", name:"Fair Remuneration Ratio", unit:"Ratio", bm:"Transparent disclosure", tnfd:false, fw:["GRI","CSRD"], context:"CEO-to-median pay ratio. Living wage compliance across all subsidiaries including Red Sphere and Agro-Yield." },
+        { id:"SO04", name:"Health, Safety & Wellbeing", unit:"Score", bm:"Zero harm target", tnfd:false, fw:["GRI","ZSE"], context:"Occupational health across branch network, CBZ Properties, and agricultural operations (Agro-Yield)." },
+      ]},
+      { name: "Community & Social Impact", metrics: [
+        { id:"SO05", name:"CBZ Foundation Impact", unit:"ZWG + reach", bm:"Growing investment", tnfd:false, fw:["GRI","ZSE"], context:"CBZ Foundation leads community development — education, health, environmental sustainability. Track investment and reach." },
+        { id:"SO06", name:"Financial Literacy Programmes", unit:"Reach", bm:"Expanding annually", tnfd:false, fw:["GRI"], context:"Financial inclusion requires literacy. Track community financial education alongside digital banking adoption." },
+        { id:"SO07", name:"Community Grievance Mechanism", unit:"Status", bm:"Operational & responsive", tnfd:true, fw:["TNFD","GRI"], context:"TNFD requires consideration of affected communities. Mechanisms for communities impacted by financed projects." },
+        { id:"SO08", name:"Indigenous Peoples & Land Rights", unit:"Policy", bm:"Policy in place", tnfd:true, fw:["TNFD","CSRD"], context:"Relevant for agricultural and mining lending where land rights and displacement risks exist. Critical for TNFD LEAP." },
+      ]},
+      { name: "Customer & Digital Responsibility", metrics: [
+        { id:"SO09", name:"Customer Data Protection", unit:"Compliance", bm:"Cyber Act aligned", tnfd:false, fw:["GRI","ZSE"], context:"Cyber and Data Protection Act (2021) compliance. CBZ handles sensitive financial data for 800K+ online customers." },
+        { id:"SO10", name:"Responsible Lending Practices", unit:"Score", bm:"Policy enforced", tnfd:false, fw:["GRI","ZSE"], context:"Preventing over-indebtedness, transparent terms, fair collection. Important for microfinance (Red Sphere)." },
+        { id:"SO11", name:"Digital Accessibility", unit:"%", bm:"Universal access design", tnfd:false, fw:["GRI"], context:"Ensuring digital platforms (mobile banking, Ziki Mall) accessible to persons with disabilities and low-literacy users." },
+        { id:"SO12", name:"Product Suitability & Transparency", unit:"Score", bm:"Full disclosure", tnfd:false, fw:["GRI","ZSE"], context:"Are products suitable for customers? Insurance, investment, agricultural financing terms transparent and fair?" },
+      ]},
+    ]
+  },
+  { pillar: "Governance", icon: "🏛️", color: c.purple, purpose: "Integrity", leap: "P — Prepare",
+    leapDesc: "Strategy & disclosure: prepare CBZ's governance response, targets, and public reporting.",
+    categories: [
+      { name: "Board & ESG Oversight", metrics: [
+        { id:"GO01", name:"ESG Committee Effectiveness", unit:"Score", bm:"Active — quarterly reporting", tnfd:true, fw:["TNFD","ISSB","CSRD","ZSE"], context:"CBZ established an ESG Committee. Track meeting frequency, decision authority, board reporting, and strategic influence." },
+        { id:"GO02", name:"Board ESG Competency", unit:"%", bm:"≥50% ESG-trained", tnfd:true, fw:["TNFD","ISSB","ZSE"], context:"IFC facilitated board ESG training. Track ongoing competency across climate, nature, social, and governance domains." },
+        { id:"GO03", name:"Independent Director Ratio", unit:"%", bm:"≥60% independent", tnfd:false, fw:["ZSE","CSRD"], context:"RBZ Corporate Governance Guideline 01-2004/BSD requires board independence. Track compliance and quality." },
+        { id:"GO04", name:"Executive ESG-Linked Remuneration", unit:"%", bm:"≥20% linked to ESG KPIs", tnfd:false, fw:["ISSB","CSRD","ZSE"], context:"Does executive compensation include ESG performance metrics? Aligns incentives with sustainability strategy." },
+      ]},
+      { name: "Risk Management & Compliance", metrics: [
+        { id:"GO05", name:"Climate & Nature Risk Integration", unit:"Status", bm:"Integrated into ERM", tnfd:true, fw:["TNFD","ISSB","CSRD"], context:"Are climate and nature risks formally integrated into CBZ's Enterprise Risk Management framework?" },
+        { id:"GO06", name:"RBZ Regulatory Compliance", unit:"Score", bm:"Full compliance", tnfd:false, fw:["ZSE"], context:"RBZ BSD guidelines, SECZ requirements, Banking Act. Foundation of all other governance metrics." },
+        { id:"GO07", name:"Anti-Money Laundering & Sanctions", unit:"Score", bm:"Zero breaches", tnfd:false, fw:["GRI","ZSE"], context:"Critical given Zimbabwe's sanctions environment. AML/CFT compliance, FATF alignment, correspondent banking." },
+        { id:"GO08", name:"Greenwashing Risk Controls", unit:"Status", bm:"Controls in place", tnfd:true, fw:["TNFD","CSRD"], context:"CBZ's 2024 annual report acknowledges greenwashing as a social risk. Controls preventing overstating ESG commitments." },
+      ]},
+      { name: "Transparency & Disclosure", metrics: [
+        { id:"GO09", name:"SSCI Certification Level", unit:"Level", bm:"Beyond threshold", tnfd:false, fw:["GRI","ZSE"], context:"CBZ achieved SSCI threshold certification. Track progression. EOSD certification ongoing." },
+        { id:"GO10", name:"Integrated Reporting Quality", unit:"Score", bm:"Best practice", tnfd:false, fw:["GRI","ISSB","ZSE"], context:"Quality of annual integrated report — balanced, complete, comparable. RBZ requires half-yearly and annual disclosure." },
+        { id:"GO11", name:"Stakeholder Engagement Framework", unit:"Status", bm:"Structured & documented", tnfd:true, fw:["TNFD","GRI","CSRD"], context:"TNFD requires stakeholder engagement on nature-related issues. Investors, communities, regulators, civil society." },
+        { id:"GO12", name:"Tax Transparency", unit:"Score", bm:"Country-by-country reporting", tnfd:false, fw:["GRI","CSRD"], context:"As Zimbabwe's largest bank with systemic importance, transparent tax reporting builds trust." },
+      ]},
+    ]
+  },
+];
+
+const ScoreBtn = ({v,sel,onClick,color}) => (
+  <button onClick={()=>onClick(v)} style={{
+    width:28,height:28,borderRadius:5,border:`1px solid ${sel===v?color:c.border}`,
+    background:sel===v?`${color}25`:"transparent",color:sel===v?color:c.gray,
+    cursor:"pointer",fontSize:11,fontWeight:700,transition:"all 0.15s"
+  }}>{v}</button>
+);
+
+export default function CBZScorecard() {
+  const [scores, setScores] = useState({});
+  const [expanded, setExpanded] = useState({});
+  const [activeP, setActiveP] = useState(null);
+  const [showCtx, setShowCtx] = useState({});
+  const [tnfdOnly, setTnfdOnly] = useState(false);
+
+  const setScore = (id,v) => setScores(p=>({...p,[id]:p[id]===v?null:v}));
+  const toggle = k => setExpanded(p=>({...p,[k]:!p[k]}));
+  const toggleCtx = k => setShowCtx(p=>({...p,[k]:!p[k]}));
+
+  const pillarScore = (pillar) => {
+    let t=0,n=0;
+    pillar.categories.forEach(cat=>cat.metrics.forEach(m=>{
+      if(tnfdOnly&&!m.tnfd) return;
+      if(scores[m.id]){t+=scores[m.id];n++;}
+    }));
+    return n>0?(t/n).toFixed(1):"—";
+  };
+  const overallScore = () => {
+    let t=0,n=0;
+    data.forEach(p=>p.categories.forEach(cat=>cat.metrics.forEach(m=>{
+      if(tnfdOnly&&!m.tnfd) return;
+      if(scores[m.id]){t+=scores[m.id];n++;}
+    })));
+    return n>0?(t/n).toFixed(1):"—";
+  };
+  const scored = () => {let n=0;data.forEach(p=>p.categories.forEach(cat=>cat.metrics.forEach(m=>{if(tnfdOnly&&!m.tnfd)return;if(scores[m.id])n++;})));return n;};
+  const totalM = () => {let n=0;data.forEach(p=>p.categories.forEach(cat=>cat.metrics.forEach(m=>{if(tnfdOnly&&!m.tnfd)return;n++;})));return n;};
+  const maturity = s => {
+    if(s==="—") return {l:"Not Assessed",c:c.gray};
+    const n=parseFloat(s);
+    if(n<=2) return {l:"Emerging",c:c.red};
+    if(n<=3) return {l:"Developing",c:c.orange};
+    if(n<=4) return {l:"Advanced",c:c.green};
+    return {l:"Leading",c:c.teal};
+  };
+
+  const os=overallScore(); const mat=maturity(os);
+
+  return (
+    <div style={{background:c.bg,minHeight:"100vh",color:c.white,fontFamily:"-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"}}>
+      {/* Co-branded Header */}
+      <div style={{background:`linear-gradient(135deg,${c.sdnaDark} 0%,${c.card} 50%,#0D1321 100%)`,borderBottom:`2px solid ${c.sdna}`,padding:"24px 20px 20px"}}>
+        <div style={{maxWidth:960,margin:"0 auto"}}>
+          {/* Dual Brand Bar */}
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:12,marginBottom:16}}>
+            <div style={{display:"flex",alignItems:"center",gap:10}}>
+              <div style={{width:38,height:38,borderRadius:8,background:`linear-gradient(135deg,${c.sdna},${c.blue})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,fontWeight:800,color:c.white}}>S</div>
+              <div>
+                <div style={{fontSize:16,fontWeight:800,color:c.white}}>SustainableDNA</div>
+                <div style={{fontSize:9,color:c.sdna,fontWeight:600,letterSpacing:1}}>SUSTAINABILITY INTELLIGENCE</div>
+              </div>
+            </div>
+            <div style={{display:"flex",alignItems:"center",gap:8}}>
+              <div style={{height:24,width:1,background:c.border}} />
+              <div style={{textAlign:"right"}}>
+                <div style={{fontSize:10,color:c.gray}}>Powered by</div>
+                <div style={{display:"flex",alignItems:"center",gap:6}}>
+                  <div style={{width:20,height:20,borderRadius:4,background:`linear-gradient(135deg,${c.gold},${c.goldL})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:10}}>🛡️</div>
+                  <div style={{fontSize:12,fontWeight:700,color:c.gold}}>TIS Holdings</div>
+                </div>
+                <div style={{fontSize:8,color:c.grayD}}>ESG Navigator AI Platform</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Client Banner */}
+          <div style={{background:`${c.white}08`,border:`1px solid ${c.border}`,borderRadius:10,padding:"14px 16px",marginBottom:14}}>
+            <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+              <div style={{width:36,height:36,borderRadius:8,background:`${c.sdna}20`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18}}>🏦</div>
+              <div style={{flex:1}}>
+                <h1 style={{margin:0,fontSize:18,fontWeight:800,color:c.white}}>CBZ Holdings Limited</h1>
+                <p style={{margin:"2px 0 0",fontSize:11,color:c.gray}}>
+                  Zimbabwe's Largest Financial Services Group | ZSE Listed | 9 Subsidiaries | 2,563 Employees | 21.4% Deposit Market Share
+                </p>
+              </div>
+              <div style={{textAlign:"right"}}>
+                <div style={{fontSize:20,fontWeight:800,color:mat.c}}>{os}</div>
+                <div style={{fontSize:9,color:mat.c,fontWeight:600}}>{mat.l}</div>
+                <div style={{fontSize:9,color:c.grayD}}>{scored()}/{totalM()} scored</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Assessment Type */}
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10,flexWrap:"wrap"}}>
+            <span style={{fontSize:10,padding:"3px 8px",borderRadius:4,background:`${c.sdna}15`,color:c.sdna,fontWeight:700}}>EESG ASSESSMENT</span>
+            <span style={{fontSize:10,padding:"3px 8px",borderRadius:4,background:`${c.teal}15`,color:c.teal,fontWeight:700}}>TNFD LEAP INTEGRATED</span>
+            <span style={{fontSize:10,padding:"3px 8px",borderRadius:4,background:`${c.gold}15`,color:c.gold,fontWeight:700}}>INDEPENDENT ASSURANCE</span>
+          </div>
+
+          {/* Controls */}
+          <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+            <button onClick={()=>setTnfdOnly(!tnfdOnly)} style={{
+              padding:"5px 12px",borderRadius:6,border:`1px solid ${tnfdOnly?c.teal:c.border}`,
+              background:tnfdOnly?`${c.teal}20`:"transparent",color:tnfdOnly?c.teal:c.gray,cursor:"pointer",fontSize:10,fontWeight:600
+            }}>{tnfdOnly?"TNFD Metrics Only ✓":"Show All 48 Metrics"}</button>
+            <div style={{display:"flex",gap:4}}>
+              {fw.map((f,i)=>(
+                <span key={i} style={{fontSize:8,padding:"2px 6px",borderRadius:3,background:`${c.blue}10`,color:c.blue,fontWeight:600}}>{f}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{maxWidth:960,margin:"0 auto",padding:"16px 20px 48px"}}>
+        {/* Pillar Cards */}
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:10,marginBottom:16}}>
+          {data.map((p,i)=>{
+            const ps=pillarScore(p); const pm=maturity(ps);
+            return (
+              <div key={i} onClick={()=>setActiveP(activeP===i?null:i)} style={{
+                background:activeP===i?`${p.color}12`:c.card,border:`1px solid ${activeP===i?p.color:c.border}`,
+                borderRadius:10,padding:12,cursor:"pointer",transition:"all 0.2s",borderTop:`3px solid ${p.color}`
+              }}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                  <div style={{display:"flex",alignItems:"center",gap:6}}>
+                    <span style={{fontSize:18}}>{p.icon}</span>
+                    <div>
+                      <div style={{color:p.color,fontWeight:700,fontSize:12}}>{p.pillar}</div>
+                      <div style={{color:c.gray,fontSize:8}}>PURPOSE: {p.purpose}</div>
+                    </div>
+                  </div>
+                  <div style={{textAlign:"right"}}>
+                    <div style={{fontSize:18,fontWeight:800,color:pm.c}}>{ps}</div>
+                    <div style={{fontSize:8,color:pm.c}}>{pm.l}</div>
+                  </div>
+                </div>
+                <div style={{marginTop:6,padding:"4px 6px",background:`${p.color}08`,borderRadius:4}}>
+                  <div style={{fontSize:9,color:p.color,fontWeight:600}}>{p.leap}</div>
+                  <div style={{fontSize:9,color:c.gray}}>{p.leapDesc}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Scoring Area */}
+        {(activeP!==null?[data[activeP]]:data).map((pillar,pi)=>(
+          <div key={pi} style={{marginBottom:14}}>
+            <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:8}}>
+              <span style={{fontSize:16}}>{pillar.icon}</span>
+              <h2 style={{margin:0,fontSize:14,color:pillar.color,fontWeight:700}}>{pillar.pillar} Pillar</h2>
+              <span style={{fontSize:10,color:c.gray}}>— {pillar.purpose}</span>
+            </div>
+            {pillar.categories.map((cat,ci)=>{
+              const k=`${pi}-${ci}`;
+              const mets=tnfdOnly?cat.metrics.filter(m=>m.tnfd):cat.metrics;
+              if(mets.length===0) return null;
+              return (
+                <div key={ci} style={{background:c.card,border:`1px solid ${c.border}`,borderRadius:8,marginBottom:8,overflow:"hidden"}}>
+                  <div onClick={()=>toggle(k)} style={{
+                    padding:"10px 14px",cursor:"pointer",display:"flex",justifyContent:"space-between",alignItems:"center",
+                    borderLeft:`3px solid ${pillar.color}`
+                  }}>
+                    <span style={{fontSize:12,fontWeight:600}}>{cat.name}</span>
+                    <span style={{fontSize:10,color:c.gray}}>{expanded[k]?"▾":"▸"} {mets.length} metrics</span>
+                  </div>
+                  {expanded[k]&&mets.map((m,mi)=>(
+                    <div key={mi} style={{padding:"8px 14px",borderTop:`1px solid ${c.border}`,background:scores[m.id]?`${pillar.color}04`:"transparent"}}>
+                      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:10,flexWrap:"wrap"}}>
+                        <div style={{flex:"1 1 280px"}}>
+                          <div style={{display:"flex",alignItems:"center",gap:5,flexWrap:"wrap"}}>
+                            <span style={{fontSize:9,color:c.grayD,fontFamily:"monospace"}}>{m.id}</span>
+                            <span style={{fontSize:11,fontWeight:600}}>{m.name}</span>
+                            {m.tnfd&&<span style={{fontSize:7,padding:"1px 4px",borderRadius:2,background:`${c.teal}20`,color:c.teal,fontWeight:700}}>TNFD</span>}
+                          </div>
+                          <div style={{fontSize:9,color:c.gray,marginTop:1}}>Benchmark: {m.bm}</div>
+                          <div style={{display:"flex",gap:3,marginTop:3,flexWrap:"wrap"}}>
+                            {m.fw.map((f,fi)=>(<span key={fi} style={{fontSize:7,padding:"1px 3px",borderRadius:2,background:`${c.blue}10`,color:c.blue}}>{f}</span>))}
+                          </div>
+                          <button onClick={()=>toggleCtx(m.id)} style={{
+                            marginTop:3,background:"none",border:"none",color:c.sdna,cursor:"pointer",fontSize:9,padding:0
+                          }}>{showCtx[m.id]?"Hide context ▴":"CBZ context ▾"}</button>
+                          {showCtx[m.id]&&(
+                            <div style={{marginTop:3,padding:6,background:`${c.sdna}08`,borderRadius:4,fontSize:9,color:c.gray,lineHeight:1.5,borderLeft:`2px solid ${c.sdna}30`}}>
+                              {m.context}
+                            </div>
+                          )}
+                        </div>
+                        <div style={{display:"flex",gap:3,alignItems:"center"}}>
+                          {[1,2,3,4,5].map(v=><ScoreBtn key={v} v={v} sel={scores[m.id]} onClick={val=>setScore(m.id,val)} color={pillar.color}/>)}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+
+        {/* Maturity Legend */}
+        <div style={{background:c.card,border:`1px solid ${c.border}`,borderRadius:8,padding:12,marginTop:8}}>
+          <div style={{fontSize:11,fontWeight:700,marginBottom:6}}>Assessment Scale</div>
+          <div style={{display:"flex",gap:14,flexWrap:"wrap"}}>
+            {[{s:"1 — Initial",c:c.red},{s:"2 — Basic",c:c.orange},{s:"3 — Established",c:c.gold},{s:"4 — Advanced",c:c.green},{s:"5 — Leading",c:c.teal}].map((l,i)=>(
+              <div key={i} style={{display:"flex",alignItems:"center",gap:4}}>
+                <div style={{width:8,height:8,borderRadius:2,background:l.c}}/>
+                <span style={{fontSize:10,color:c.gray}}>{l.s}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Regulatory Context */}
+        <div style={{background:`${c.purple}08`,border:`1px solid ${c.purple}20`,borderRadius:8,padding:12,marginTop:10}}>
+          <div style={{fontSize:11,fontWeight:700,color:c.purple,marginBottom:4}}>Regulatory & Framework Context</div>
+          <div style={{fontSize:10,color:c.gray,lineHeight:1.6}}>
+            <strong style={{color:c.white}}>Zimbabwe:</strong> RBZ BSD Guidelines, SECZ, Cyber & Data Protection Act (2021), ZSE Listing Requirements
+            <br/><strong style={{color:c.white}}>International:</strong> TNFD Recommended Disclosures, ISSB (IFRS S1/S2), GRI Standards, CSRD, CDP Climate & Forests
+            <br/><strong style={{color:c.white}}>CBZ-Specific:</strong> SSCI Threshold Certification, GCF Accreditation (in progress), EOSD Certification, IFC Advisory
+          </div>
+        </div>
+
+        {/* Co-branded Footer */}
+        <div style={{marginTop:14,padding:16,background:`linear-gradient(135deg,${c.sdnaDark}30,${c.card})`,border:`1px solid ${c.sdna}20`,borderRadius:10}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:12}}>
+            <div>
+              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}>
+                <div style={{width:24,height:24,borderRadius:4,background:`linear-gradient(135deg,${c.sdna},${c.blue})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:800,color:c.white}}>S</div>
+                <span style={{fontSize:13,fontWeight:700,color:c.white}}>SustainableDNA</span>
+                <span style={{color:c.grayD,fontSize:11}}>×</span>
+                <div style={{width:18,height:18,borderRadius:3,background:`linear-gradient(135deg,${c.gold},${c.goldL})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:8}}>🛡️</div>
+                <span style={{fontSize:13,fontWeight:700,color:c.gold}}>TIS Holdings</span>
+              </div>
+              <p style={{color:c.gray,fontSize:9,margin:0}}>Independent EESG Assurance | TNFD LEAP Integrated | AI-Powered Compliance</p>
+            </div>
+            <div style={{textAlign:"right"}}>
+              <p style={{color:c.gold,fontSize:10,fontWeight:600,margin:0}}>PURPOSE drives behaviour</p>
+              <p style={{color:c.gray,fontSize:8,margin:"2px 0 0"}}>Accountability · Responsibility · Governance · Integrity</p>
+            </div>
+          </div>
+          <div style={{marginTop:8,paddingTop:8,borderTop:`1px solid ${c.border}`,display:"flex",justifyContent:"space-between",flexWrap:"wrap",gap:8}}>
+            <span style={{fontSize:8,color:c.grayD}}>© 2026 SustainableDNA & TIS Holdings Pty Ltd (2007/020605/07)</span>
+            <span style={{fontSize:8,color:c.grayD}}>Proprietary & Confidential | esgnavigator.ai</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
